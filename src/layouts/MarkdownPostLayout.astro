@@ -1,18 +1,41 @@
 ---
+// Layout for markdown pages in src/pages/posts and src/pages/puzzles.
 import BaseLayout from "./BaseLayout.astro";
-const { frontmatter } = Astro.props;
+import { fileName, fmtDate, getEntries, type Section } from "../lib/content";
+
+const { frontmatter, file, url } = Astro.props;
+const section = url.split("/")[1] as Section;
+// entries are newest first: "prev" is older, "next" is newer
+const entries = getEntries(section);
+const i = entries.findIndex((e) => e.url === url.replace(/\/?$/, "/"));
+const prev = entries[i + 1];
+const next = entries[i - 1];
+const tags: string[] = frontmatter.tags ?? [];
 ---
 
-<BaseLayout pageTitle={frontmatter.title}>
-    <div class="post">
-        <h1>{frontmatter.title}</h1>
-        <p>{frontmatter.pubDate.toString().slice(0, 10)}</p>
-        <p><em>{frontmatter.description}</em></p>
-        <img
-            src={frontmatter.image.url}
-            width="600"
-            alt={frontmatter.image.alt}
-        />
+<BaseLayout name={fileName(file)} hints={[["[", "older"], ["]", "newer"]]}>
+    <article class="prose">
+        <header class="post-head">
+            <h1>{frontmatter.title}</h1>
+            <p class="post-meta">
+                {fmtDate(frontmatter.pubDate && new Date(frontmatter.pubDate))}
+                {frontmatter.author && ` · ${frontmatter.author}`}
+                {tags.map((t) => <span class="tag"> #{t}</span>)}
+            </p>
+            {frontmatter.description && <p class="post-desc">{frontmatter.description}</p>}
+        </header>
+        {
+            frontmatter.image && (
+                <figure class="figure">
+                    <img src={frontmatter.image.url} alt={frontmatter.image.alt} />
+                    <figcaption>{frontmatter.image.alt}</figcaption>
+                </figure>
+            )
+        }
         <slot />
-    </div>
+        <nav class="pager">
+            {prev ? <a data-item data-hotkey="[" href={prev.url}><kbd>[</kbd> {prev.title}</a> : <span />}
+            {next && <a data-item data-hotkey="]" href={next.url}>{next.title} <kbd>]</kbd></a>}
+        </nav>
+    </article>
 </BaseLayout>

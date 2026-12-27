@@ -1,0 +1,171 @@
+---
+// The sparse circular ruler analyzer.
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/rulers.css";
+---
+
+<BaseLayout name="analyzer.html">
+    <div class="ruler-tool ruler-analyzer">
+        <div class="container">
+            <header class="tool-head">
+                <h1>sparse circular ruler analyzer</h1>
+                <p><span id="tool-version">v0.11.0</span> · does a circular ruler measure every distance?</p>
+            </header>
+
+        <!-- Error Alert -->
+        <div class="alert" id="error-alert">
+            ✗ error: <span id="error-text">Invalid input sequence.</span>
+        </div>
+
+        <!-- Upper Control Panel -->
+        <section class="box">
+            <div class="box-title"><span>ruler input</span></div>
+
+            <div class="input-row">
+                <label class="prompt-line"><span class="ps1">$</span>
+                    <input type="text" id="ruler-input" value="1, 2, 3" placeholder="e.g. 1, 2, 3 or 1 2 6 4"
+                        autocomplete="off" spellcheck="false" aria-label="Ruler segments">
+                </label>
+                <button type="button" class="btn" id="btn-analyze">analyze</button>
+                <button type="button" class="btn secondary" id="btn-canonicalize">canonicalize</button>
+            </div>
+
+            <div class="section-label">presets</div>
+            <div class="presets-list" id="presets-container">
+                <!-- Preset Badges will load here -->
+            </div>
+        </section>
+
+        <!-- Status & Visualizer Layout -->
+        <div class="main-layout">
+            <!-- Left Panel: Circle SVG Visualizer -->
+            <section class="box">
+                <div class="box-title"><span>dial</span></div>
+
+                <div class="visualizer-container">
+                    <svg id="ruler-svg" viewBox="0 0 400 400">
+                        <!-- Ring Background -->
+                        <circle class="svg-ring-bg" cx="200" cy="200" r="130"></circle>
+                        <circle class="svg-ring" cx="200" cy="200" r="130"></circle>
+
+                        <!-- Groups for dynamic updates -->
+                        <g id="svg-ticks"></g>
+                        <g id="svg-segment-arcs"></g>
+                        <g id="svg-sector-dividers"></g>
+                        <g id="svg-mark-labels"></g>
+
+                        <!-- Highlight Arc Overlay -->
+                        <g id="svg-highlight-overlays"></g>
+
+                        <!-- Center Display -->
+                        <g transform="translate(200, 200)">
+                            <text y="-18" class="svg-center-text-label">length (L)</text>
+                            <text y="15" id="svg-center-value" class="svg-center-text-value">0</text>
+                            <text y="42" id="svg-center-sub" class="svg-center-text-label">0 segments</text>
+                        </g>
+                    </svg>
+                </div>
+            </section>
+
+            <!-- Right Panel: Summary & Metrics -->
+            <section class="box metrics">
+                <div class="box-title"><span>metrics</span></div>
+
+                <div style="flex-grow: 1;">
+                    <div class="stat-row">
+                        <span class="stat-label">total length (L)</span>
+                        <span class="stat-value" id="stat-length">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">segments (k)</span>
+                        <span class="stat-value" id="stat-segments">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">minimality lower bound</span>
+                        <span class="stat-value" id="stat-lower-bound">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">minimality upper bound</span>
+                        <span class="stat-value" id="stat-upper-bound">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">known minimal k at L</span>
+                        <span class="stat-value" id="stat-known-k">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">known minimal solutions at L</span>
+                        <span class="stat-value" id="stat-known-count">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">complete</span>
+                        <span class="stat-value" id="stat-complete">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">minimal</span>
+                        <span class="stat-value" id="stat-minimal">-</span>
+                    </div>
+                </div>
+
+                <!-- Live status line -->
+                <div id="terminal-status">$ Idle. Enter a ruler above to start analysis.</div>
+
+                <div class="section-label">measurable distances 1..L <span class="dim">(× = arcs measuring it)</span></div>
+                <div class="lengths-grid" id="lengths-container">
+                    <!-- Length cells will load here -->
+                </div>
+            </section>
+        </div>
+
+        <!-- Lower Section: Transition Matrix Table -->
+        <section class="box">
+            <div class="box-title"><span>distance matrix</span><span>hover cells to trace the arc</span></div>
+            <div class="table-responsive">
+                <table class="ruler-table" id="matrix-table">
+                    <thead>
+                        <tr id="matrix-header-row">
+                            <!-- Headers dynamically revamp to show starting segments and counts -->
+                        </tr>
+                    </thead>
+                    <tbody id="matrix-body">
+                        <!-- Matrix rows will dynamically load here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Exploration Graph Panel -->
+        <section class="box">
+            <div class="box-title"><span>neighbors</span>
+                <label style="cursor:pointer;"><input type="checkbox" id="graph-minimal-only"> minimal only</label>
+            </div>
+            <div class="graph-legend">
+                complete rulers one edit away (click to explore):
+                <span class="legend-swatch complete-minimal"></span>minimal
+                <span class="legend-swatch complete-not-minimal"></span>complete, not minimal
+                <br>links:
+                <span class="legend-line" style="background:var(--blue)"></span>add / subtract 1
+                <span class="legend-line" style="background:var(--green)"></span>split (+1) / merge (−1)
+                <span class="legend-line" style="background:var(--dim)"></span>split / merge, same length
+            </div>
+            <div class="visualizer-container graph-container">
+                <svg id="exploration-svg" viewBox="0 0 800 460" width="800" height="460">
+                    <g id="graph-links"></g>
+                    <g id="graph-nodes"></g>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Footer with Share Ruler Button -->
+        <div class="footer">
+            <div class="share-btn-container">
+                <a class="btn" id="link-graph" href="/tools/ruler/solution_graph/">find in 3d solution graph</a>
+                <button type="button" class="btn secondary" id="btn-copy-link">copy link</button>
+                <button type="button" class="btn secondary" id="btn-share">share this ruler (email)</button>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <script is:inline src="/js/rulers/common.js"></script>
+    <script is:inline src="/js/rulers/analyzer.js"></script>
+</BaseLayout>

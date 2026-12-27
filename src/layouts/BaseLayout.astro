@@ -1,27 +1,107 @@
 ---
 import "../styles/global.css";
-import Footer from "../components/Footer.astro";
-import Sidebar from "../components/Sidebar.astro";
+import Tree from "../components/Tree.astro";
 
-const { pageTitle } = Astro.props;
+interface Props {
+    /** Display name of the last path segment, e.g. "posting_plans.md". */
+    name?: string;
+    /** Page-specific hints for the key bar, as [key, label]. */
+    hints?: [string, string][];
+}
+const { name, hints = [] } = Astro.props;
+
+const segs = Astro.url.pathname.split("/").filter(Boolean);
+const crumbs = segs.map((s, i) => ({
+    label: i === segs.length - 1 && name ? name : `${s}/`,
+    href: `/${segs.slice(0, i + 1).join("/")}/`,
+}));
+const path = "~/" + crumbs.map((c) => c.label).join("");
+const up = segs.length === 0 ? "" : segs.length === 1 ? "/" : `/${segs.slice(0, -1).join("/")}/`;
 ---
 
 <html lang="en">
     <head>
         <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#333333" />
         <link rel="icon" type="image/svg+xml" href="/svg/hexagon.svg" />
         <link rel="sitemap" href="/sitemap-index.xml" />
-        <meta name="viewport" content="width=device-width" />
+        <link rel="preload" href="/fonts/JuliaMono-RegularTUI.woff2" as="font" type="font/woff2" crossorigin />
         <meta name="generator" content={Astro.generator} />
-        <title>{pageTitle}</title>
+        <slot name="head" />
+        <title>mch - {path}</title>
     </head>
-    <body>
-        <Sidebar />
-        <div class="main">
-            <div class="content">
-                <slot />
-            </div>
-            <Footer />
+    <body data-up={up}>
+        <script is:inline>
+            try {
+                if (localStorage.getItem("tui:tree-hidden")) document.body.classList.add("tree-hidden");
+            } catch {}
+        </script>
+        <header class="topbar">
+            <button class="tree-toggle" data-key="t" aria-label="toggle file tree">[≡]</button>
+            <a href="/" class="brand"><span class="r">m</span><span class="g">c</span><span class="b">h</span></a>
+            <span class="host">@mitchellhaugen.com</span>
+            <nav class="crumbs" aria-label="breadcrumbs">
+                <a href="/">~/</a>{crumbs.map((c) => <a href={c.href}>{c.label}</a>)}
+            </nav>
+        </header>
+
+        <div class="workspace">
+            <aside class="frame" data-pane="tree" data-title="files">
+                <nav class="pane-body" aria-label="site files"><Tree /></nav>
+            </aside>
+            <main class="frame focused" data-pane="main" data-title={path}>
+                <div class="pane-body" tabindex="-1"><slot /></div>
+            </main>
+            <div class="scrim"></div>
         </div>
+
+        <footer class="keybar">
+            <span class="mode"></span>
+            <span class="k-capture k"><kbd>esc</kbd>give the keys back to the site</span>
+            <button class="k k-desk" data-key="?"><kbd>?</kbd>help</button>
+            <span class="k k-desk"><kbd>j/k</kbd>move</span>
+            <span class="k k-desk"><kbd>⏎</kbd>open</span>
+            <button class="k k-desk" data-key="h"><kbd>h</kbd>back</button>
+            <button class="k k-desk" data-key="Tab"><kbd>tab</kbd>pane</button>
+            <button class="k k-desk k-filter" data-key="/"><kbd>/</kbd>filter</button>
+            <span class="k k-desk"><kbd>1-5</kbd>jump</span>
+            {hints.map(([key, label]) => <button class="k k-desk" data-key={key}><kbd>{key}</kbd>{label}</button>)}
+            <button class="k k-mob" data-key="h" aria-label="up a directory"><kbd>..</kbd>up</button>
+            <button class="k k-mob" data-key="Tab" aria-label="file tree"><kbd>≡</kbd>files</button>
+            <button class="k k-mob k-filter" data-key="/" aria-label="filter"><kbd>/</kbd>find</button>
+            <button class="k k-mob" data-key="?" aria-label="help"><kbd>?</kbd></button>
+            <label class="prompt"><span>/</span><input id="filter" autocomplete="off" spellcheck="false" aria-label="filter" /></label>
+            <span class="ruler" id="ruler"></span>
+        </footer>
+
+        <div id="help" class="overlay" hidden>
+            <section class="frame focused dialog" data-title="help ─ keys">
+                <div class="pane-body">
+                    <table class="keys">
+                        <tr><th>j k ↓ ↑</th><td>move the selection, or scroll a page</td></tr>
+                        <tr><th>⏎ l →</th><td>open the selection (l/→ expands a folder)</td></tr>
+                        <tr><th>h ←</th><td>go back up (in the tree: fold, or jump to the folder)</td></tr>
+                        <tr><th>q bksp</th><td>go up a directory</td></tr>
+                        <tr><th>g G</th><td>jump to the top / bottom</td></tr>
+                        <tr><th>space b</th><td>page down / up</td></tr>
+                        <tr><th>tab</th><td>switch between the file tree and the main pane</td></tr>
+                        <tr><th>t</th><td>show / hide the file tree</td></tr>
+                        <tr><th>/</th><td>filter a list (⏎ opens, esc clears)</td></tr>
+                        <tr><th>1 2 3 4 5</th><td>jump to ~/  about.md  posts/  puzzles/  tools/</td></tr>
+                        {hints.map(([key, label]) => <tr><th>{key}</th><td>{label}</td></tr>)}
+                        <tr><th>? esc</th><td>open / close this help</td></tr>
+                        <tr><th>esc</th><td>when a widget such as the 3D graph has the keys (mode CAPTURE), give them back</td></tr>
+                    </table>
+                    <p class="dim">mouse: hover to select, click to open, click ▸ to fold a folder.<br />
+                    touch: tap anything; the bar along the bottom has the main controls.</p>
+                    <p><button class="btn" data-key="Escape">[ close ]</button></p>
+                </div>
+            </section>
+        </div>
+
+        <script>
+            import "../scripts/tui";
+        </script>
     </body>
 </html>

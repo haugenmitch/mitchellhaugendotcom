@@ -1,0 +1,29 @@
+---
+// A selectable list: bold title, then the summary in dim gray, date on the right.
+import { fmtDate, type Entry } from "../lib/content";
+
+interface Props {
+    entries: Entry[];
+    filterable?: boolean;
+}
+const { entries, filterable = true } = Astro.props;
+---
+
+<ol class="entries" data-filterable={filterable ? "" : undefined}>
+    {
+        entries.map((e) => (
+            <li>
+                <a data-item class="entry" href={e.url}>
+                    <span class="mark" aria-hidden="true" />
+                    <span class="text">
+                        <b class="title">{e.title}</b>
+                        <span class="summary">{e.summary}</span>
+                    </span>
+                    <span class="meta">{fmtDate(e.date)}</span>
+                </a>
+            </li>
+        ))
+    }
+</ol>
+{entries.length === 0 && <p class="no-match">nothing here yet</p>}
+{filterable && entries.length > 0 && <p class="no-match" hidden>no matches. press esc to clear the filter</p>}

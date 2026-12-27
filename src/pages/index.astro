@@ -1,12 +1,41 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-const { default: mch_logo } = await import("/public/svg/mch_colorful.svg?raw");
+import Logo from "../components/Logo.astro";
+import ItemList from "../components/ItemList.astro";
+import { getEntries, projects } from "../lib/content";
+
+const posts = getEntries("posts").slice(0, 3);
+const puzzles = getEntries("puzzles").slice(0, 3);
 ---
 
-<BaseLayout pageTitle="mch - /">
-	<div class="home_page">
-		<div class="logo_container">
-			<Fragment set:html={mch_logo} />
-		</div>
-	</div>
+<BaseLayout hints={[["n", "next scene"], ["p", "pause"]]}>
+    <Logo />
+    <p class="tagline">husband · father · satellite software engineer · math enthusiast</p>
+
+    <figure class="hero" data-scene="rulers">
+        <pre class="hero-screen" aria-label="math animation" title="click for the next scene"></pre>
+        <figcaption class="hero-caption">
+            <span><b class="scene-name"></b> <span class="scene-formula"></span></span>
+            <span>
+                <button class="scene-next" data-hotkey="n"><kbd>n</kbd> next</button>
+                <button data-hotkey="p"><kbd>p</kbd> <span class="scene-pause">pause</span></button>
+                <span class="scene-count"></span>
+            </span>
+        </figcaption>
+    </figure>
+
+    <h2 class="cmd"><span class="ps1">$</span>ls -t posts/ | head -3</h2>
+    <ItemList entries={posts} filterable={false} />
+    <a data-item class="more" href="/posts/">→ all posts/</a>
+
+    <h2 class="cmd"><span class="ps1">$</span>ls -t puzzles/ | head -3</h2>
+    <ItemList entries={puzzles} filterable={false} />
+    <a data-item class="more" href="/puzzles/">→ all puzzles/</a>
+
+    <h2 class="cmd"><span class="ps1">$</span>ls tools/</h2>
+    <ItemList entries={projects} filterable={false} />
 </BaseLayout>
+
+<script>
+    import "../scripts/hero";
+</script>

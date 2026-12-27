@@ -4,14 +4,19 @@ import * as about from "../content/about.md";
 const { Content, frontmatter } = about;
 ---
 
-<BaseLayout pageTitle="mch - /about">
-    <div class="post">
+<BaseLayout name="about.md">
+    <article class="prose">
         <h1>about me</h1>
-        <img
-            src={frontmatter.image.url}
-            width="600"
-            alt={frontmatter.image.alt}
-        />
+        <figure class="figure">
+            <img src={frontmatter.image.url} alt={frontmatter.image.alt} />
+            <figcaption>{frontmatter.image.alt}</figcaption>
+        </figure>
         <Content />
-    </div>
+        <h2>contact</h2>
+        <ul class="contact">
+            <li><a data-item href="mailto:mail@mitchellhaugen.com">email    mail@mitchellhaugen.com</a></li>
+            <li><a data-item href="https://github.com/haugenmitch">github   haugenmitch</a></li>
+            <li><a data-item href="https://www.linkedin.com/in/mitchell-haugen/">linkedin mitchell-haugen</a></li>
+        </ul>
+    </article>
 </BaseLayout>

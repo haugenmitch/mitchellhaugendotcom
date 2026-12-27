@@ -1,0 +1,10 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ItemList from "../../components/ItemList.astro";
+import { projects } from "../../lib/content";
+---
+
+<BaseLayout>
+    <h2 class="cmd"><span class="ps1">$</span>ls tools/ <span class="dim"># {projects.length} projects</span></h2>
+    <ItemList entries={projects} />
+</BaseLayout>

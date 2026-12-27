@@ -1,0 +1,175 @@
+---
+// The 3D solution graph of sparse circular rulers.
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/rulers.css";
+import rulerData from "../../../data/ruler-data.b64?raw";
+---
+
+<BaseLayout name="solution_graph.html" hints={[["r", "spin"]]}>
+    <script type="importmap" is:inline slot="head">
+        {
+            "imports": {
+                "three": "https://esm.sh/three@0.180.0",
+                "three/": "https://esm.sh/three@0.180.0/",
+                "3d-force-graph": "https://esm.sh/3d-force-graph@1.79.0?external=three"
+            }
+        }
+    </script>
+    <div class="ruler-tool ruler-graph">
+        <div class="app">
+            <header class="toolbar box">
+                <div class="box-title"><h1 style="font: inherit; margin: 0;">sparse circular ruler solution graph</h1></div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="min-length">length</label>
+                        <input id="min-length" type="number" min="1" max="50" value="1" aria-label="Minimum length">
+                        <span>..</span>
+                        <input id="max-length" type="number" min="1" max="50" value="25" aria-label="Maximum length">
+                    </div>
+                    <label class="control-group"><input id="show-add" type="checkbox" checked> +1</label>
+                    <label class="control-group"><input id="show-split" type="checkbox" checked> split+1</label>
+                    <label class="control-group"><input id="show-permutation" type="checkbox" checked> permute</label>
+                    <select id="permutation-mode" aria-label="Permutation links"
+                        title="Chain: each ruler links to the next with the same segments (keeps components, far fewer edges). All pairs: every two such rulers link.">
+                        <option value="chain" selected>chain</option>
+                        <option value="clique">all pairs</option>
+                    </select>
+                    <label class="control-group"><input id="hide-isolated" type="checkbox"> hide isolated</label>
+                    <label class="control-group" title="Slowly orbit the graph (R)"><input id="spin" type="checkbox" data-hotkey="r"> spin</label>
+                    <div class="control-group">
+                        <label for="color-mode">color</label>
+                        <select id="color-mode">
+                            <option value="length" selected>length</option>
+                            <option value="segments">segments</option>
+                            <option value="component">component</option>
+                            <option value="degree">degree</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <input id="search" type="search" placeholder="segments: 1,2,3" aria-label="Find ruler">
+                        <button class="btn secondary" id="find" type="button">find</button>
+                    </div>
+                    <button class="btn secondary" id="reset-view" type="button">reset view</button>
+                </div>
+            </header>
+
+            <section class="viewport-wrap box">
+                <div class="box-title"><span>graph</span><span>drag to rotate · keys bottom left</span></div>
+                <div class="viewport-inner">
+                <div id="graph" tabindex="0" data-own-keys aria-label="Interactive 3D graph of sparse circular ruler solutions"></div>
+                <div class="hud" id="status">$ Loading ruler data...</div>
+                <details class="hud" id="graph-help">
+                    <summary>navigation keys</summary>
+                    <div class="controls-guide">
+                        <section class="guide-group">
+                            <h3>mouse</h3>
+                            <div class="guide-row"><span class="keys"><kbd>drag</kbd></span><span>Rotate</span></div>
+                            <div class="guide-row"><span class="keys"><kbd>right drag</kbd></span><span>Pan</span></div>
+                            <div class="guide-row"><span class="keys"><kbd>wheel</kbd></span><span>Zoom</span></div>
+                        </section>
+                        <section class="guide-group">
+                            <h3>view</h3>
+                            <div class="guide-row"><span class="keys"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span><span>Orbit</span></div>
+                            <div class="guide-row"><span class="keys"><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd></span><span>Zoom</span></div>
+                            <div class="guide-row"><span class="keys"><kbd>Q</kbd><kbd>E</kbd></span><span>Elevate</span></div>
+                        </section>
+                        <section class="guide-group">
+                            <h3>rotation center</h3>
+                            <div class="guide-row"><span class="keys"><kbd>I</kbd><kbd>K</kbd></span><span>Up / down</span></div>
+                            <div class="guide-row"><span class="keys"><kbd>J</kbd><kbd>L</kbd></span><span>Left / right</span></div>
+                            <div class="guide-row"><span class="keys"><kbd>U</kbd><kbd>O</kbd></span><span>Forward / back</span></div>
+                        </section>
+                        <section class="guide-group">
+                            <h3>numpad</h3>
+                            <div class="guide-row"><span class="keys"><kbd>4</kbd><kbd>6</kbd></span><span>Orbit</span></div>
+                            <div class="guide-row"><span class="keys"><kbd>8</kbd><kbd>2</kbd></span><span>Zoom</span></div>
+                            <div class="guide-row"><span class="keys"><kbd>7</kbd><kbd>9</kbd></span><span>Elevate</span></div>
+                            <div class="guide-row"><span class="keys"><kbd>+</kbd><kbd>−</kbd></span><span>Zoom</span></div>
+                        </section>
+                        <section class="guide-group">
+                            <h3>lengths</h3>
+                            <div class="guide-row"><span class="keys"><kbd>[</kbd><kbd>]</kbd></span><span>Minimum − / +</span></div>
+                            <div class="guide-row"><span class="keys"><kbd>shift</kbd>+<kbd>[</kbd><kbd>]</kbd></span><span>Maximum − / +</span></div>
+                        </section>
+                        <section class="guide-group">
+                            <h3>motion</h3>
+                            <div class="guide-row"><span class="keys"><kbd>R</kbd></span><span>Slow spin on / off</span></div>
+                        </section>
+                    </div>
+                </details>
+                <div class="hud" id="tooltip"></div>
+                <div class="hud" id="loading">$ decoding bundled ruler data...</div>
+                </div>
+            </section>
+
+            <aside class="sidebar box" id="inspector">
+                <div class="box-title"><button type="button" class="inspector-toggle" aria-controls="inspector-body"
+                    aria-expanded="true" title="collapse the inspector">[−] inspector</button></div>
+                <div class="sidebar-body" id="inspector-body">
+                <section class="panel">
+                    <h2>selected ruler</h2>
+                    <div id="selection" class="empty" data-analyzer="/tools/ruler/analyzer/">Click a node to inspect its ruler.</div>
+                </section>
+
+                <section class="panel">
+                    <h2>visible graph</h2>
+                    <div class="stat-row"><span>Nodes</span><span id="stat-nodes">-</span></div>
+                    <div class="stat-row"><span>Directed edges</span><span id="stat-directed">-</span></div>
+                    <div class="stat-row"><span>Permutation edges</span><span id="stat-permutation">-</span></div>
+                    <div class="stat-row"><span>Components</span><span id="stat-components">-</span></div>
+                    <div class="stat-row"><span>Isolated nodes</span><span id="stat-isolated">-</span></div>
+                    <p class="note">The initial range is limited for smooth interaction. Ranges with more than
+                        60,000 rulers ask before drawing.</p>
+                </section>
+
+                <section class="panel">
+                    <h2>relation types</h2>
+                    <div class="legend-row"><span class="line add"></span><span class="arrow">→</span><span>Add 1 to one
+                            segment</span></div>
+                    <div class="legend-row"><span class="line split"></span><span class="arrow">→</span><span>Split a
+                            segment, then add 1 to either part</span></div>
+                    <div class="legend-row"><span class="line permutation"></span><span class="arrow">—</span><span>Same
+                            segments in another order</span></div>
+                    <p class="note">Rulers are matched after canonicalizing rotations and reflections. Each length is fixed to a separate layer along the Y axis, with length increasing downward.
+                        With "chain", rulers with the same segments are linked in a chain rather than every pair, which keeps
+                        the same components with far fewer edges. Node color follows "color"; the selected ruler is red and
+                        its neighbors white.</p>
+                </section>
+
+                <section class="panel">
+                    <h2>data</h2>
+                    <p class="note" id="data-source">Bundled rulers up to length 50.</p>
+                    <p class="note">"load json" reads a JSON file of rulers to graph longer lengths.</p>
+                    <button class="btn secondary" id="choose-file" type="button">load json</button>
+                    <input id="file-input" type="file" accept="application/json,.json">
+                </section>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script is:inline id="bundled-ruler-data" type="application/octet-stream" set:html={rulerData} />
+    <script is:inline src="/js/rulers/common.js"></script>
+    <script is:inline defer src="/js/rulers/solution_graph.js"></script>
+    <script>
+        // Collapse the inspector to a thin strip so the graph gets the width; remembered per browser.
+        const app = document.querySelector<HTMLElement>(".ruler-graph .app")!;
+        const toggle = document.querySelector<HTMLButtonElement>(".inspector-toggle")!;
+        const KEY = "tui:inspector-collapsed";
+        const set = (collapsed: boolean) => {
+            app.classList.toggle("inspector-collapsed", collapsed);
+            toggle.textContent = collapsed ? "[+] inspector" : "[−] inspector";
+            toggle.setAttribute("aria-expanded", String(!collapsed));
+            toggle.title = collapsed ? "expand the inspector" : "collapse the inspector";
+            try {
+                collapsed ? localStorage.setItem(KEY, "1") : localStorage.removeItem(KEY);
+            } catch {}
+        };
+        let saved = false;
+        try {
+            saved = !!localStorage.getItem(KEY);
+        } catch {}
+        set(saved);
+        toggle.addEventListener("click", () => set(!app.classList.contains("inspector-collapsed")));
+    </script>
+</BaseLayout>

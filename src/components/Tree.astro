@@ -1,0 +1,31 @@
+---
+// The navigation pane, drawn like the output of `tree ~`.
+import TreeBranch, { type Node } from "./TreeBranch.astro";
+import { getEntries, projects, type Entry } from "../lib/content";
+
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const file = (e: Entry): Node => ({ name: e.name, href: e.url, title: e.title });
+const nodes: Node[] = [
+    { name: "about.md", href: "/about/" },
+    { name: "posts", key: "posts", href: "/posts/", children: getEntries("posts").map(file) },
+    { name: "puzzles", key: "puzzles", href: "/puzzles/", children: getEntries("puzzles").map(file) },
+    {
+        name: "tools",
+        key: "tools",
+        href: "/tools/",
+        children: projects.map((p) => ({
+            name: p.name,
+            key: p.url.slice(1, -1),
+            href: p.url,
+            children: p.entries.map(file),
+        })),
+    },
+];
+---
+
+<ul class="tree">
+    <li class="row">
+        <a data-item href="/" class:list={["dir-name", { cur: path === "/" }]}>~/</a>
+    </li>
+    <TreeBranch nodes={nodes} path={path} />
+</ul>

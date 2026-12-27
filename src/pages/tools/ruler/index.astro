@@ -1,0 +1,12 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ItemList from "../../../components/ItemList.astro";
+import { projects } from "../../../lib/content";
+
+const project = projects.find((p) => p.url === "/tools/ruler/")!;
+---
+
+<BaseLayout>
+    <h2 class="cmd"><span class="ps1">$</span>ls tools/ruler/ <span class="dim"># {project.entries.length} files</span></h2>
+    <ItemList entries={project.entries} />
+</BaseLayout>

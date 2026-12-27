@@ -1,0 +1,56 @@
+---
+// One level of the file tree. Folders render their children with this component again,
+// adding "│   " or "    " to the line prefix.
+export type Node = {
+    name: string;
+    href: string;
+    title?: string;
+    /** Present on folders; the folder's key ("posts", "tools/ruler") remembers its fold state. */
+    children?: Node[];
+    key?: string;
+};
+
+interface Props {
+    nodes: Node[];
+    prefix?: string;
+    path: string;
+}
+const { nodes, prefix = "", path } = Astro.props;
+---
+
+{
+    nodes.map((node, i) => {
+        const last = i === nodes.length - 1;
+        const pre = prefix + (last ? "└── " : "├── ");
+        if (!node.children) {
+            return (
+                <li class="row">
+                    <span class="pre">{pre}</span>
+                    <a
+                        data-item
+                        href={node.href}
+                        title={node.title}
+                        class:list={{ cur: path === node.href }}
+                    >
+                        {node.name}
+                    </a>
+                </li>
+            );
+        }
+        return (
+            <li class="dir" data-dir={node.key} data-open>
+                <div class="row">
+                    <span class="pre">{pre}</span>
+                    <button class="twisty" tabindex="-1" aria-label={`toggle ${node.name}`} aria-expanded="true" />
+                    <a data-item data-dir-link href={node.href} class:list={["dir-name", { cur: path === node.href }]}>
+                        {node.name}/
+                    </a>
+                    <span class="count">{node.children.length}</span>
+                </div>
+                <ul>
+                    <Astro.self nodes={node.children} prefix={prefix + (last ? "    " : "│   ")} path={path} />
+                </ul>
+            </li>
+        );
+    })
+}

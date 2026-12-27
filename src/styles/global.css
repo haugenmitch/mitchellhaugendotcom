@@ -1,91 +1,831 @@
+/* ── fonts ────────────────────────────────────────────────────────────
+   JuliaMono-RegularTUI is a subset (latin, greek, math, arrows, box
+   drawing, blocks, braille) of the full font; the full font is only
+   downloaded when a page uses a character outside that subset. */
 @font-face {
-    font-family: 'JuliaMono';
-    src: url('/fonts/JuliaMono-Regular.woff2') format('woff2');
-    font-weight: normal;
-    font-style: normal;
+    font-family: "JuliaMono";
+    src: url("/fonts/JuliaMono-RegularTUI.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "JuliaMono";
+    src: url("/fonts/JuliaMono-BoldLatin.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+    /* only what the bold file has; other bold characters use the regular face above
+       instead of a fallback font with different character widths */
+    unicode-range: U+20-7E, U+A0-17F, U+2013-2014, U+2018-201E, U+2020-2022, U+2026, U+2030, U+2039-203A,
+        U+20AC, U+2122;
+}
+@font-face {
+    font-family: "JuliaMono Full";
+    src: url("/fonts/JuliaMono-Regular.woff2") format("woff2");
     font-display: swap;
 }
 
-.mch-red {
-    color: #f08080;
+/* ── palette (from the mch style guide) ───────────────────────────── */
+:root {
+    --bg: #404040;
+    --bar: #333333;
+    --fg: #e0e0e0;
+    --dim: #a8a8a8;
+    --line: #606060;
+    --hi: #4c4c4c;
+    --ink: #262626;
+    --red: #f08080;
+    --green: #7fe97f;
+    --blue: #7cb2f0;
+    --yellow: #f0e68c;
+    --purple: #c792ea;
+    --teal: #80cbc4;
+    --orange: #ffb74d;
+    color-scheme: dark;
 }
 
-.mch-green {
-    color: #7fe97f;
-}
-
-.mch-blue {
-    color: #7cb2f0;
+@view-transition {
+    navigation: auto;
 }
 
 * {
-    font-family: "JuliaMono";
-    color: whitesmoke;
-    background-color: #404040;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 15px;
 }
 
 html,
 body {
-    min-height: 100%;
-    min-width: 100%;
     margin: 0;
-    display: flex;
-    flex-direction: row;
-}
-
-img {
-    display: block;
-    margin: auto;
-    min-width: 20vw;
-    max-width: 450px;
-    min-height: 10vh;
-    max-height: 60vh;
-}
-
-.sidebar {
-    /* TODO: make sidebar not scroll */
     height: 100%;
-    margin-left: 20px;
-    flex-basis: 100px;
-    flex-grow: 0;
-    flex-shrink: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "JuliaMono", "JuliaMono Full", ui-monospace, monospace;
+    line-height: 1.3;
+    font-variant-ligatures: none;
+    -webkit-text-size-adjust: 100%;
 }
 
-.main {
-    min-height: 100vh;
-    flex-grow: 1;
+body {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+::selection {
+    background: var(--blue);
+    color: var(--ink);
+}
+
+a {
+    color: var(--blue);
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+/* browsers give these the system monospace font, whose box-drawing and braille
+   glyphs often come from fallback fonts with other widths; keep them in JuliaMono */
+kbd,
+pre,
+code,
+samp {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+.dim {
+    color: var(--dim);
+}
+.r {
+    color: var(--red);
+}
+.g {
+    color: var(--green);
+}
+.b {
+    color: var(--blue);
+}
+
+/* ── top bar ──────────────────────────────────────────────────────── */
+.topbar {
     display: flex;
-    flex-direction: column;
+    align-items: baseline;
+    gap: 1ch;
+    padding: 0.25em 1ch;
+    padding-top: max(0.25em, env(safe-area-inset-top));
+    background: var(--bar);
+    white-space: nowrap;
+    overflow: hidden;
 }
-
-.content {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.post {
-    width: 50vw;
-    margin: auto;
-}
-
-.footer {
-    text-decoration: none;
-    line-height: 0.5;
-}
-
-.nav {
+.brand {
+    font-weight: 700;
     text-decoration: none;
 }
-
-.home_page {
-    height: 100%;
+.host {
+    color: var(--dim);
+    margin-left: -1ch;
+}
+.crumbs {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.crumbs a {
+    color: var(--fg);
+    text-decoration: none;
+}
+.crumbs a:hover {
+    color: var(--blue);
+}
+.crumbs a:last-child {
+    color: var(--green);
+}
+.tree-toggle {
+    color: var(--dim);
+}
+.tree-toggle:hover {
+    color: var(--fg);
 }
 
-.logo_container {
-    width: 50%;
-    margin: auto;
+/* ── panes ────────────────────────────────────────────────────────── */
+.workspace {
+    display: grid;
+    grid-template-columns: minmax(26ch, 36ch) minmax(0, 1fr);
+    gap: 1ch;
+    padding: 0.8em 1ch 0.5em;
+    min-height: 0;
+}
+body.tree-hidden .workspace {
+    grid-template-columns: minmax(0, 1fr);
+}
+body.tree-hidden [data-pane="tree"] {
+    display: none;
+}
+
+.frame {
     position: relative;
-    left: -75px;
-    top: 30vh;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border: 3px double var(--line);
+    background: var(--bg);
+}
+.frame.focused {
+    border-color: var(--green);
+}
+.frame::before {
+    content: " " attr(data-title) " ";
+    position: absolute;
+    top: -0.75em;
+    left: 1ch;
+    max-width: calc(100% - 4ch);
+    padding: 0 0.5ch;
+    background: var(--bg);
+    color: var(--dim);
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+    z-index: 1;
+}
+.frame.focused::before {
+    color: var(--green);
+    font-weight: 700;
+}
+.pane-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0.8em 2ch;
+    outline: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+[data-pane="tree"] .pane-body {
+    padding: 0.8em 1ch;
+}
+
+/* ── file tree ────────────────────────────────────────────────────── */
+.tree,
+.tree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.tree .row {
+    display: flex;
+    white-space: nowrap;
+}
+.tree .pre {
+    color: var(--line);
+    white-space: pre;
+}
+.tree a {
+    color: var(--fg);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 0.5ch;
+}
+.tree .dir-name {
+    color: var(--blue);
+    font-weight: 700;
+}
+.tree .cur {
+    color: var(--green);
+    font-weight: 700;
+}
+.tree .cur::after {
+    content: " ◂";
+}
+.tree .count {
+    color: var(--dim);
+    padding-left: 0.5ch;
+}
+.tree .count::before {
+    content: "(";
+}
+.tree .count::after {
+    content: ")";
+}
+.twisty {
+    color: var(--dim);
+    width: 1ch;
+}
+.twisty::before {
+    content: "▾";
+}
+.dir:not([data-open]) .twisty::before {
+    content: "▸";
+}
+.dir:not([data-open]) > ul {
+    display: none;
+}
+
+/* selection cursor: reverse video in the focused pane, a dim bar elsewhere */
+[data-item].sel {
+    background: var(--hi);
+}
+.focused .tree [data-item].sel {
+    background: var(--blue);
+    color: var(--ink);
+}
+
+/* ── lists of posts / puzzles ─────────────────────────────────────── */
+.entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.entry {
+    display: grid;
+    grid-template-columns: 2ch minmax(0, 1fr) auto;
+    gap: 1ch;
+    padding: 0.3em 1ch 0.3em 0;
+    color: inherit;
+    text-decoration: none;
+}
+.entry .text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+.entry .title {
+    color: var(--fg);
+}
+.entry .summary {
+    color: var(--dim);
+}
+.entry .summary::before {
+    content: " ─ ";
+    color: var(--line);
+}
+.entry .meta {
+    color: var(--dim);
+    white-space: nowrap;
+}
+.entry .mark {
+    text-align: right;
+}
+.entry.sel .mark::before {
+    content: "▶";
+    color: var(--green);
+}
+.entry.sel .title {
+    color: var(--green);
+}
+.focused .entry.sel .mark::before {
+    content: "▶";
+}
+.no-match {
+    color: var(--dim);
+    padding-left: 3ch;
+}
+
+/* ── shell-ish headings and prompts ───────────────────────────────── */
+.cmd {
+    font-size: 1rem;
+    font-weight: 400;
+    margin: 1.6em 0 0.4em;
+    color: var(--fg);
+}
+.cmd:first-child {
+    margin-top: 0;
+}
+.ps1 {
+    color: var(--green);
+}
+.ps1::after {
+    content: " ";
+}
+.more {
+    display: inline-block;
+    margin: 0.3em 0 0 3ch;
+    padding: 0 0.5ch;
+    text-decoration: none;
+}
+
+/* ── prose (posts, puzzles, about) ────────────────────────────────── */
+.prose {
+    max-width: 76ch;
+}
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+    font-size: 1rem;
+    margin: 1.6em 0 0.6em;
+}
+.prose h1 {
+    color: var(--red);
+    margin-top: 0;
+}
+.prose h2 {
+    color: var(--green);
+}
+.prose h3,
+.prose h4 {
+    color: var(--blue);
+}
+.prose h1::before {
+    content: "# ";
+    color: var(--line);
+}
+.prose h2::before {
+    content: "## ";
+    color: var(--line);
+}
+.prose h3::before {
+    content: "### ";
+    color: var(--line);
+}
+.prose h4::before {
+    content: "#### ";
+    color: var(--line);
+}
+.prose p,
+.prose li {
+    line-height: 1.55;
+}
+.prose ul {
+    list-style: none;
+    padding-left: 2ch;
+}
+.prose ul > li::before {
+    content: "• ";
+    color: var(--teal);
+    margin-left: -2ch;
+}
+.prose ol {
+    padding-left: 3ch;
+}
+.prose ol > li::marker {
+    color: var(--teal);
+}
+.prose li + li {
+    margin-top: 0.4em;
+}
+.prose blockquote {
+    margin: 1em 0;
+    padding-left: 2ch;
+    border-left: 1ch solid var(--hi);
+    color: var(--dim);
+}
+.prose code {
+    background: var(--bar);
+    color: var(--orange);
+    padding: 0 0.5ch;
+}
+.prose pre {
+    line-height: 1.2;
+    background: var(--bar) !important;
+    padding: 0.8em 2ch;
+    overflow-x: auto;
+    border-left: 1ch solid var(--hi);
+}
+.prose pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+}
+.prose hr {
+    border: 0;
+    border-top: 1px dashed var(--line);
+    margin: 2em 0;
+}
+.prose table {
+    border-collapse: collapse;
+}
+.prose th,
+.prose td {
+    border: 1px solid var(--line);
+    padding: 0.1em 1ch;
+}
+.prose details {
+    margin: 1.5em 0;
+    border: 1px dashed var(--line);
+    padding: 0.5em 2ch;
+}
+.prose summary {
+    cursor: pointer;
+    color: var(--purple);
+    list-style: none;
+}
+.prose summary::-webkit-details-marker {
+    display: none;
+}
+.prose summary::before {
+    content: "[+] ";
+}
+.prose details[open] summary::before {
+    content: "[-] ";
+}
+.post-head {
+    margin-bottom: 1.5em;
+}
+.post-head h1 {
+    margin-bottom: 0.3em;
+}
+.post-meta {
+    color: var(--dim);
+    margin: 0;
+}
+.post-meta .tag {
+    color: var(--teal);
+}
+.post-desc {
+    color: var(--dim);
+    font-style: italic;
+}
+.figure {
+    margin: 1.5em 0;
+    border: 1px solid var(--line);
+    padding: 1ch;
+    width: fit-content;
+    max-width: 100%;
+}
+.figure img {
+    display: block;
+    max-width: 100%;
+    max-height: 55vh;
+    height: auto;
+}
+.figure figcaption {
+    color: var(--dim);
+    padding-top: 0.5em;
+}
+.figure figcaption::before {
+    content: "└─ ";
+    color: var(--line);
+}
+.pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 2ch;
+    margin-top: 3em;
+    padding-top: 1em;
+    border-top: 1px dashed var(--line);
+}
+.pager a {
+    text-decoration: none;
+    max-width: 48%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pager kbd {
+    color: var(--dim);
+}
+.contact a {
+    text-decoration: none;
+}
+
+/* ── home ─────────────────────────────────────────────────────────── */
+.logo {
+    margin: 0;
+    line-height: 1.15;
+}
+.tagline {
+    color: var(--dim);
+    margin: 0.6em 0 1.4em;
+}
+.hero {
+    margin: 0 0 1em;
+    border: 1px solid var(--line);
+    background: #3a3a3a;
+}
+.hero-screen {
+    display: block;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    line-height: 1.15;
+    white-space: pre;
+    color: var(--green);
+    cursor: pointer;
+    user-select: none;
+}
+.hero[data-scene="rulers"] .hero-screen {
+    color: var(--blue);
+}
+.hero-screen .hl {
+    color: var(--green);
+}
+.hero-screen .tx {
+    color: var(--fg);
+}
+.hero-screen .dm {
+    color: var(--dim);
+}
+.hero[data-scene="lorenz"] .hero-screen {
+    color: var(--red);
+}
+.hero[data-scene="tesseract"] .hero-screen {
+    color: var(--blue);
+}
+.hero[data-scene="julia"] .hero-screen {
+    color: var(--purple);
+}
+.hero-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 2ch;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    padding: 0.2em 1ch;
+    color: var(--dim);
+}
+.hero-caption b {
+    color: var(--fg);
+}
+
+/* ── key bar ──────────────────────────────────────────────────────── */
+.keybar {
+    display: flex;
+    align-items: baseline;
+    gap: 2ch;
+    padding: 0.25em 1ch;
+    padding-bottom: max(0.25em, env(safe-area-inset-bottom));
+    background: var(--bar);
+    white-space: nowrap;
+    overflow: hidden;
+}
+.mode {
+    background: var(--green);
+    color: var(--ink);
+    font-weight: 700;
+    padding: 0 1ch;
+}
+.mode::before {
+    content: "NORMAL";
+}
+body.filtering .mode {
+    background: var(--yellow);
+}
+body.filtering .mode::before {
+    content: "FILTER";
+}
+body.capture .mode {
+    background: var(--orange);
+}
+body.capture .mode::before {
+    content: "CAPTURE";
+}
+body.capture .k {
+    display: none;
+}
+.k-capture {
+    display: none;
+}
+body.capture .k-capture {
+    display: inline;
+}
+body.help-open .mode {
+    background: var(--purple);
+}
+body.help-open .mode::before {
+    content: "HELP";
+}
+.k {
+    color: var(--dim);
+}
+.k kbd {
+    color: var(--blue);
+    font-weight: 700;
+    margin-right: 0.5ch;
+}
+button.k:hover {
+    color: var(--fg);
+}
+body:not(.has-filter) .k-filter {
+    display: none;
+}
+.k-mob {
+    display: none;
+}
+.prompt {
+    display: none;
+    flex: 1;
+    min-width: 8ch;
+}
+.prompt span {
+    color: var(--yellow);
+}
+.prompt input {
+    width: 100%;
+    font: inherit;
+    color: var(--fg);
+    background: none;
+    border: 0;
+    outline: none;
+    padding: 0;
+    caret-color: var(--yellow);
+}
+body.filtering .prompt {
+    display: flex;
+}
+body.filtering .k {
+    display: none;
+}
+.ruler {
+    margin-left: auto;
+    color: var(--dim);
+}
+
+/* ── help overlay ─────────────────────────────────────────────────── */
+.overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / 0.45);
+    z-index: 20;
+    padding: 1em 1ch;
+}
+.overlay[hidden] {
+    display: none;
+}
+.dialog {
+    max-width: 66ch;
+    max-height: 90dvh;
+    box-shadow: 1ch 0.6em 0 rgb(0 0 0 / 0.35);
+}
+.keys {
+    border-collapse: collapse;
+}
+.keys th {
+    text-align: left;
+    color: var(--blue);
+    padding: 0.15em 3ch 0.15em 0;
+    white-space: nowrap;
+    vertical-align: top;
+}
+.btn {
+    color: var(--green);
+}
+.btn:hover {
+    background: var(--green);
+    color: var(--ink);
+}
+
+.scrim {
+    display: none;
+}
+
+/* ── small screens: tree becomes a drawer, key bar becomes buttons ── */
+@media (max-width: 720px) {
+    html {
+        font-size: 14px;
+    }
+    .host {
+        display: none;
+    }
+    .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0.8em 0.5ch 0.4em;
+    }
+    body.tree-hidden [data-pane="tree"] {
+        display: flex;
+    }
+    [data-pane="tree"] {
+        position: fixed;
+        z-index: 10;
+        top: 2.4em;
+        bottom: 3.6em;
+        left: 0.5ch;
+        width: min(86vw, 40ch);
+        transform: translateX(-110%);
+        transition: transform 0.15s steps(4);
+    }
+    body.drawer-open [data-pane="tree"] {
+        transform: none;
+    }
+    body.drawer-open .scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        background: rgb(0 0 0 / 0.45);
+    }
+    .tree .row a,
+    .tree .twisty {
+        padding-top: 0.35em;
+        padding-bottom: 0.35em;
+    }
+    .twisty {
+        width: 3ch;
+        margin-left: -1ch;
+    }
+    .pane-body {
+        padding: 0.8em 1.5ch;
+    }
+    .entry {
+        grid-template-columns: 1ch minmax(0, 1fr);
+        padding: 0.5em 0;
+        row-gap: 0.1em;
+    }
+    .entry .text {
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+    }
+    .entry .meta {
+        grid-column: 2;
+        font-size: 0.9em;
+    }
+    .k-desk {
+        display: none;
+    }
+    .k-mob {
+        display: inline-block;
+        padding: 0.45em 0.5ch;
+    }
+    .keybar {
+        gap: 1.5ch;
+        padding-top: 0.35em;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-pane="tree"] {
+        transition: none !important;
+    }
+}
+
+/* hero sizing: the animation script fills this many rows */
+.hero-screen {
+    --rows: 16;
+    height: calc(var(--rows) * 1.15em);
+}
+.hero-caption button {
+    color: var(--dim);
+}
+.hero-caption button:hover {
+    color: var(--fg);
+}
+.hero-caption kbd {
+    color: var(--blue);
+    font-weight: 700;
+}
+@media (max-width: 720px) {
+    .scene-formula {
+        display: none;
+    }
+    .hero-screen {
+        --rows: 12;
+        font-size: 0.8em;
+    }
+}
+.contact a {
+    white-space: pre;
 }

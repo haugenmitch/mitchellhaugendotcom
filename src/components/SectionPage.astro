@@ -1,0 +1,17 @@
+---
+// The posts/ and puzzles/ listings.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ItemList from "./ItemList.astro";
+import { getEntries, type Section } from "../lib/content";
+
+interface Props {
+    section: Section;
+}
+const { section } = Astro.props;
+const entries = getEntries(section);
+---
+
+<BaseLayout>
+    <h2 class="cmd"><span class="ps1">$</span>ls -t {section}/ <span class="dim"># {entries.length} files</span></h2>
+    <ItemList entries={entries} />
+</BaseLayout>
