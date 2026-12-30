@@ -63,8 +63,13 @@
     .btn.secondary {
         color: var(--blue);
     }
+    /* focused only to keep the keys while a click lands; not a control */
+    .ruler-graph:focus {
+        outline: none;
+    }
     .btn.secondary:hover, .btn.secondary:focus-visible {
         background: var(--blue);
+        color: var(--ink);
     }
     input[type="text"], input[type="number"], input[type="search"], select {
         background: var(--bar);
@@ -171,6 +176,14 @@
     }
     .preset-badge:hover .dim {
         color: var(--ink);
+    }
+    .preset-badge.current {
+        color: var(--purple);
+    }
+    .orbit-summary {
+        color: var(--dim);
+        line-height: 1.45;
+        margin: 0 0 0.8em;
     }
     .alert {
         border: 1px dashed var(--red);
@@ -550,10 +563,27 @@
     .controls {
         display: flex;
         flex: 1;
-        align-items: center;
-        justify-content: flex-end;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.45em;
+    }
+    .control-row {
+        display: flex;
         flex-wrap: wrap;
-        gap: 0.4em 2ch;
+        justify-content: flex-end;
+        gap: 0.4em 4ch;
+    }
+    .control-set {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3em 2ch;
+    }
+    .set-label {
+        color: var(--teal);
+    }
+    .set-label::after {
+        content: ":";
     }
     .control-group {
         display: flex;
@@ -784,6 +814,12 @@
     .line.permutation {
         background: var(--yellow);
     }
+    .line.orbit {
+        background: var(--purple);
+    }
+    .line.move {
+        background: var(--teal);
+    }
     .arrow {
         color: var(--fg);
         width: 1ch;
@@ -811,8 +847,17 @@
         background: var(--blue);
         color: var(--ink);
     }
-    .analyzer-link {
-        margin-top: 0.6em;
+    .selection-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3em 2ch;
+        margin: 0 0 0.6em;
+    }
+    .legend-title {
+        color: var(--teal);
+        font-size: 1rem;
+        font-weight: 400;
+        margin: 0.7em 0 0.2em;
     }
     .error {
         color: var(--red) !important;
@@ -834,6 +879,9 @@
             flex-direction: column;
         }
         .controls {
+            align-items: flex-start;
+        }
+        .control-row {
             justify-content: flex-start;
         }
         .sidebar-body {

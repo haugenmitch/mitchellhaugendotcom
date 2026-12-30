@@ -15,48 +15,62 @@ import rulerData from "../../../data/ruler-data.b64?raw";
             }
         }
     </script>
-    <div class="ruler-tool ruler-graph">
+    <div class="ruler-tool ruler-graph" data-own-keys tabindex="-1">
         <div class="app">
             <header class="toolbar box">
                 <div class="box-title"><h1 style="font: inherit; margin: 0;">sparse circular ruler solution graph</h1></div>
                 <div class="controls">
-                    <div class="control-group">
-                        <label for="min-length">length</label>
-                        <input id="min-length" type="number" min="1" max="50" value="1" aria-label="Minimum length">
-                        <span>..</span>
-                        <input id="max-length" type="number" min="1" max="50" value="25" aria-label="Maximum length">
+                    <div class="control-row">
+                        <div class="control-set">
+                            <label class="set-label" for="min-length">lengths</label>
+                            <input id="min-length" type="number" min="1" max="79" value="1" aria-label="Minimum length">
+                            <span class="dim">..</span>
+                            <input id="max-length" type="number" min="1" max="79" value="25" aria-label="Maximum length">
+                        </div>
+                        <div class="control-set">
+                            <input id="search" type="search" placeholder="segments: 1,2,3" aria-label="Find ruler">
+                            <button class="btn secondary" id="find" type="button">find</button>
+                        </div>
                     </div>
-                    <label class="control-group"><input id="show-add" type="checkbox" checked> +1</label>
-                    <label class="control-group"><input id="show-split" type="checkbox" checked> split+1</label>
-                    <label class="control-group"><input id="show-permutation" type="checkbox" checked> permute</label>
-                    <select id="permutation-mode" aria-label="Permutation links"
-                        title="Chain: each ruler links to the next with the same segments (keeps components, far fewer edges). All pairs: every two such rulers link.">
-                        <option value="chain" selected>chain</option>
-                        <option value="clique">all pairs</option>
-                    </select>
-                    <label class="control-group"><input id="hide-isolated" type="checkbox"> hide isolated</label>
-                    <label class="control-group" title="Slowly orbit the graph (R)"><input id="spin" type="checkbox" data-hotkey="r"> spin</label>
-                    <div class="control-group">
-                        <label for="color-mode">color</label>
-                        <select id="color-mode">
-                            <option value="length" selected>length</option>
-                            <option value="segments">segments</option>
-                            <option value="component">component</option>
-                            <option value="degree">degree</option>
-                        </select>
+                    <div class="control-row">
+                        <div class="control-set" role="group" aria-label="Links between lengths">
+                            <span class="set-label">between lengths</span>
+                            <label class="control-group" title="Add 1 to one segment"><input id="show-add" type="checkbox" checked> +1</label>
+                            <label class="control-group" title="Split a segment in two, then add 1 to either part"><input id="show-split" type="checkbox" checked> split+1</label>
+                        </div>
+                        <div class="control-set" role="group" aria-label="Links within a length">
+                            <span class="set-label">within a length</span>
+                            <label class="control-group" title="Rulers with the same segments in another order"><input id="show-permutation" type="checkbox" checked> permutations</label>
+                            <label class="control-group" title="Rulers of one multiplier orbit: marks multiplied by a unit of L"><input id="show-orbit" type="checkbox" checked> orbits</label>
+                            <label class="control-group" title="Rulers that differ by moving one mark"><input id="show-move" type="checkbox"> move mark</label>
+                        </div>
                     </div>
-                    <div class="control-group">
-                        <input id="search" type="search" placeholder="segments: 1,2,3" aria-label="Find ruler">
-                        <button class="btn secondary" id="find" type="button">find</button>
+                    <div class="control-row">
+                        <div class="control-set" role="group" aria-label="View">
+                            <span class="set-label">view</span>
+                            <label class="control-group" title="Draw each multiplier orbit as one node"><input id="collapse-orbits" type="checkbox"> collapse orbits</label>
+                            <label class="control-group" title="Leave out rulers with no shown links"><input id="hide-isolated" type="checkbox"> hide isolated</label>
+                            <label class="control-group" title="Slowly orbit the graph (R)"><input id="spin" type="checkbox" data-hotkey="r"> spin</label>
+                            <label class="control-group" for="color-mode">color</label>
+                            <select id="color-mode" title="Ruler length L: dark blue for the shortest shown, through red, to yellow for the longest">
+                                <option value="length" selected title="Ruler length L: dark blue for the shortest shown, through red, to yellow for the longest">length</option>
+                                <option value="segments" title="Number of segments (marks) in the ruler: dark blue for the fewest shown, yellow for the most">segments</option>
+                                <option value="component" title="Connected group: rulers joined by the shown links share a color; gray rulers have no links">component</option>
+                                <option value="orbit" title="Multiplier orbit: rulers of one orbit share a color; gray rulers are alone in theirs">orbit</option>
+                                <option value="orbit-size" title="Rulers in the orbit out of the possible φ(L)/2: yellow is full size, dark blue is smallest (some multiplier maps the ruler to itself)">orbit size</option>
+                                <option value="degree" title="Number of links at the node: dark blue for few, yellow for many; gray rulers have no links">degree</option>
+                            </select>
+                            <button class="btn secondary" id="reset-view" type="button">reset view</button>
+                            <button class="btn secondary" id="screenshot" type="button" title="Save the graph view as a PNG image">screenshot</button>
+                        </div>
                     </div>
-                    <button class="btn secondary" id="reset-view" type="button">reset view</button>
                 </div>
             </header>
 
             <section class="viewport-wrap box">
                 <div class="box-title"><span>graph</span><span>drag to rotate · keys bottom left</span></div>
                 <div class="viewport-inner">
-                <div id="graph" tabindex="0" data-own-keys aria-label="Interactive 3D graph of sparse circular ruler solutions"></div>
+                <div id="graph" tabindex="0" aria-label="Interactive 3D graph of sparse circular ruler solutions"></div>
                 <div class="hud" id="status">$ Loading ruler data...</div>
                 <details class="hud" id="graph-help">
                     <summary>navigation keys</summary>
@@ -114,8 +128,12 @@ import rulerData from "../../../data/ruler-data.b64?raw";
                 <section class="panel">
                     <h2>visible graph</h2>
                     <div class="stat-row"><span>Nodes</span><span id="stat-nodes">-</span></div>
+                    <div class="stat-row"><span>Rulers</span><span id="stat-rulers">-</span></div>
+                    <div class="stat-row"><span>Orbits</span><span id="stat-orbits">-</span></div>
                     <div class="stat-row"><span>Directed edges</span><span id="stat-directed">-</span></div>
                     <div class="stat-row"><span>Permutation edges</span><span id="stat-permutation">-</span></div>
+                    <div class="stat-row"><span>Orbit edges</span><span id="stat-orbit-links">-</span></div>
+                    <div class="stat-row"><span>Mark move edges</span><span id="stat-move">-</span></div>
                     <div class="stat-row"><span>Components</span><span id="stat-components">-</span></div>
                     <div class="stat-row"><span>Isolated nodes</span><span id="stat-isolated">-</span></div>
                     <p class="note">The initial range is limited for smooth interaction. Ranges with more than
@@ -124,21 +142,22 @@ import rulerData from "../../../data/ruler-data.b64?raw";
 
                 <section class="panel">
                     <h2>relation types</h2>
-                    <div class="legend-row"><span class="line add"></span><span class="arrow">→</span><span>Add 1 to one
-                            segment</span></div>
-                    <div class="legend-row"><span class="line split"></span><span class="arrow">→</span><span>Split a
-                            segment, then add 1 to either part</span></div>
-                    <div class="legend-row"><span class="line permutation"></span><span class="arrow">—</span><span>Same
-                            segments in another order</span></div>
-                    <p class="note">Rulers are matched after canonicalizing rotations and reflections. Each length is fixed to a separate layer along the Y axis, with length increasing downward.
-                        With "chain", rulers with the same segments are linked in a chain rather than every pair, which keeps
-                        the same components with far fewer edges. Node color follows "color"; the selected ruler is red and
-                        its neighbors white.</p>
+                    <h3 class="legend-title">between lengths</h3>
+                    <div class="legend-row"><span class="line add"></span><span class="arrow">→</span><span>Add 1 to one segment</span></div>
+                    <div class="legend-row"><span class="line split"></span><span class="arrow">→</span><span>Split a segment, then add 1 to either part</span></div>
+                    <h3 class="legend-title">within a length</h3>
+                    <div class="legend-row"><span class="line permutation"></span><span class="arrow">—</span><span>Permutation: same segments in another order</span></div>
+                    <div class="legend-row"><span class="line orbit"></span><span class="arrow">—</span><span>Same multiplier orbit: marks multiplied by a unit of L</span></div>
+                    <div class="legend-row"><span class="line move"></span><span class="arrow">—</span><span>One mark moved</span></div>
+                    <p class="note">For readability and performance reasons, permutations and orbits
+                        are drawn as stars: each ruler links only to the smallest ruler
+                        of its group. Every two rulers of a group are related in the
+                        same way, even where no link joins them.</p>
                 </section>
 
                 <section class="panel">
                     <h2>data</h2>
-                    <p class="note" id="data-source">Bundled rulers up to length 50.</p>
+                    <p class="note" id="data-source">Bundled rulers up to length 79.</p>
                     <p class="note">"load json" reads a JSON file of rulers to graph longer lengths.</p>
                     <button class="btn secondary" id="choose-file" type="button">load json</button>
                     <input id="file-input" type="file" accept="application/json,.json">
@@ -152,6 +171,17 @@ import rulerData from "../../../data/ruler-data.b64?raw";
     <script is:inline src="/js/rulers/common.js"></script>
     <script is:inline defer src="/js/rulers/solution_graph.js"></script>
     <script>
+        // The keys stay in CAPTURE through a click anywhere in the pane. A press inside the tool
+        // focuses the tool (tabindex -1), still inside data-own-keys, until solution_graph.js
+        // hands focus to the graph on the click. A press on the pane around it (its title and
+        // margins) gives the graph focus at once instead of letting the pane take it.
+        const graph = document.getElementById("graph")!;
+        document.querySelector<HTMLElement>('[data-pane="main"]')!.addEventListener("mousedown", (event) => {
+            if ((event.target as HTMLElement).closest(".ruler-graph")) return;
+            event.preventDefault();
+            graph.focus({ preventScroll: true });
+        });
+
         // Collapse the inspector to a thin strip so the graph gets the width; remembered per browser.
         const app = document.querySelector<HTMLElement>(".ruler-graph .app")!;
         const toggle = document.querySelector<HTMLButtonElement>(".inspector-toggle")!;
