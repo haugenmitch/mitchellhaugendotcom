@@ -1,0 +1,14 @@
+{
+    "[markdown]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.formatOnSave": true
+    },
+    "cSpell.enabled": true,
+    // Harper grammar checks: names it doesn't know live in .harper-dictionary.txt, which
+    // scripts/pre-commit also reads. These rules fight the site's style: `--` is meant to
+    // become an em dash, list items and headings are lowercase.
+    "harper.workspaceDictPath": ".harper-dictionary.txt",
+    "harper.linters.Dashes": false,
+    "harper.linters.SentenceCapitalization": false,
+    "harper.linters.UseTitleCase": false
+}

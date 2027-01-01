@@ -22,5 +22,7 @@ pnpm-debug.log*
 # jetbrains settings folder
 .idea/
 
-# vs code settings folder
-.vscode/
+# vs code settings folder, except the shared format and spell check settings
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

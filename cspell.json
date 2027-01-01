@@ -1,0 +1,51 @@
+{
+    "version": "0.2",
+    "language": "en-US",
+    "ignorePaths": [
+        "node_modules/**",
+        "dist/**",
+        ".astro/**",
+        ".amp/**",
+        "package-lock.json"
+    ],
+    "patterns": [
+        {
+            "name": "inline-svg",
+            "pattern": "/<svg[\\s\\S]*?<\\/svg>/g"
+        },
+        {
+            "name": "display-math",
+            "pattern": "/\\$\\$[\\s\\S]*?\\$\\$/g"
+        },
+        {
+            "name": "inline-math",
+            "pattern": "/\\$[^$\\n]+\\$/g"
+        },
+        {
+            "name": "html-tag",
+            "pattern": "/<[^>\\n]+>/g"
+        }
+    ],
+    "languageSettings": [
+        {
+            "languageId": "markdown",
+            "ignoreRegExpList": [
+                "inline-svg",
+                "display-math",
+                "inline-math",
+                "html-tag"
+            ]
+        }
+    ],
+    "words": [
+        "Giertz",
+        "Haugen",
+        "Incompetech",
+        "Lague",
+        "mitchellhaugen",
+        "nonamenosocks",
+        "Numberphile",
+        "resharing",
+        "Zachtronics"
+    ]
+}

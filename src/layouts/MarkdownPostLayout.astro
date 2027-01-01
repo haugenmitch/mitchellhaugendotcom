@@ -1,7 +1,9 @@
 ---
 // Layout for markdown pages in src/pages/posts and src/pages/puzzles.
+import "katex/dist/katex.min.css";
 import BaseLayout from "./BaseLayout.astro";
 import { fileName, fmtDate, getEntries, type Section } from "../lib/content";
+import { bannerArt } from "../lib/banner";
 
 const { frontmatter, file, url } = Astro.props;
 const section = url.split("/")[1] as Section;
@@ -11,27 +13,25 @@ const i = entries.findIndex((e) => e.url === url.replace(/\/?$/, "/"));
 const prev = entries[i + 1];
 const next = entries[i - 1];
 const tags: string[] = frontmatter.tags ?? [];
+const date = fmtDate(frontmatter.pubDate && new Date(frontmatter.pubDate));
+const art = await bannerArt(file, 72, 16);
+const words = entries[i]?.words ?? 0;
+const length = `${words} words · ${Math.max(1, Math.round(words / 230))} min read`;
 ---
 
 <BaseLayout name={fileName(file)} hints={[["[", "older"], ["]", "newer"]]}>
     <article class="prose">
+        {art && <div class="banner" aria-hidden="true"><pre>{art}</pre></div>}
         <header class="post-head">
             <h1>{frontmatter.title}</h1>
-            <p class="post-meta">
-                {fmtDate(frontmatter.pubDate && new Date(frontmatter.pubDate))}
-                {frontmatter.author && ` · ${frontmatter.author}`}
-                {tags.map((t) => <span class="tag"> #{t}</span>)}
-            </p>
+            <dl class="post-keys">
+                {date && <><dt>date</dt><dd>{date}</dd></>}
+                {tags.length > 0 && <><dt>tags</dt><dd class="tags">{tags.map((t) => `#${t}`).join(" ")}</dd></>}
+                {frontmatter.author && <><dt>author</dt><dd>{frontmatter.author}</dd></>}
+                <dt>length</dt><dd>{length}</dd>
+            </dl>
             {frontmatter.description && <p class="post-desc">{frontmatter.description}</p>}
         </header>
-        {
-            frontmatter.image && (
-                <figure class="figure">
-                    <img src={frontmatter.image.url} alt={frontmatter.image.alt} />
-                    <figcaption>{frontmatter.image.alt}</figcaption>
-                </figure>
-            )
-        }
         <slot />
         <nav class="pager">
             {prev ? <a data-item data-hotkey="[" href={prev.url}><kbd>[</kbd> {prev.title}</a> : <span />}

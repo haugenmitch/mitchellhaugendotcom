@@ -1,0 +1,30 @@
+#!/bin/sh
+# Runs on `git commit` (installed by `npm install`; see scripts/install-hooks.mjs).
+# Blocks the commit when staged Markdown isn't formatted; only warns about spelling and grammar.
+# Skip it once with `git commit --no-verify`.
+
+files() { git diff --cached --name-only --diff-filter=ACMR -z -- '*.md'; }
+[ -n "$(files)" ] || exit 0
+
+if ! files | xargs -0 npx --no-install prettier --check; then
+    printf "\n%s\n" "Some Markdown isn't formatted. Run \`npm run format\`, stage the result, and commit again." >&2
+    exit 1
+fi
+
+if ! files | xargs -0 npx --no-install cspell --no-progress --no-summary --no-must-find-files; then
+    printf "\n%s\n" "Possible misspellings above (not blocking). Fix them, or add real words to \"words\" in cspell.json." >&2
+fi
+
+# Grammar, with Harper (https://writewithharper.com), only when it's installed, and only for the
+# site's own writing under src/ (not the README). The ignored rules and the dictionary match
+# .vscode/settings.json.
+posts() { git diff --cached --name-only --diff-filter=ACMR -z -- 'src/*.md'; }
+if command -v harper-cli >/dev/null 2>&1 && [ -n "$(posts)" ]; then
+    grammar=$(posts | xargs -0 harper-cli lint --quiet --format compact \
+        --user-dict-path .harper-dictionary.txt \
+        --ignore Dashes,SentenceCapitalization,UseTitleCase 2>/dev/null | grep -v '^Error: Lints were found')
+    if [ -n "$grammar" ]; then
+        printf "%s\n\n%s\n" "$grammar" "Possible grammar issues above (not blocking). Add real names to .harper-dictionary.txt." >&2
+    fi
+fi
+exit 0

@@ -1,0 +1,6 @@
+{
+    "proseWrap": "preserve",
+    "singleQuote": true,
+    "tabWidth": 4,
+    "embeddedLanguageFormatting": "off"
+}

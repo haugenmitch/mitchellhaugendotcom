@@ -359,6 +359,8 @@ body.tree-hidden [data-pane="tree"] {
 /* ── prose (posts, puzzles, about) ────────────────────────────────── */
 .prose {
     max-width: 76ch;
+    margin-inline: auto;
+    container-type: inline-size;
 }
 .prose h1,
 .prose h2,
@@ -471,39 +473,93 @@ body.tree-hidden [data-pane="tree"] {
 .prose details[open] summary::before {
     content: "[-] ";
 }
+/* post banners: braille art from src/banners, drawn by src/lib/banner.ts */
+.banner {
+    container-type: inline-size;
+    margin-bottom: 1.2em;
+}
+.banner pre {
+    width: fit-content;
+    margin: 0 auto;
+    line-height: 1.15;
+    color: var(--blue);
+    /* 72 columns; JuliaMono is 0.6em wide, so shrink to fit narrow panes */
+    font-size: min(1em, calc(100cqw / 72 / 0.6));
+}
+/* art sits on the page, not in a code block */
+.prose .banner pre {
+    background: none !important;
+    border-left: 0;
+    padding: 0;
+    overflow: visible;
+}
+/* post details under the title: label/value pairs, two pairs per row when they fit */
+.post-keys {
+    display: grid;
+    grid-template-columns: 7ch minmax(0, 1fr) 7ch minmax(0, 1fr);
+    gap: 0.1em 1ch;
+    margin: 0.4em 0 0;
+}
+.post-keys dt {
+    color: var(--blue);
+}
+.post-keys dd {
+    margin: 0;
+}
+.post-keys .tags {
+    color: var(--teal);
+}
+@container (max-width: 60ch) {
+    .post-keys {
+        grid-template-columns: 7ch minmax(0, 1fr);
+    }
+}
 .post-head {
     margin-bottom: 1.5em;
 }
 .post-head h1 {
     margin-bottom: 0.3em;
 }
-.post-meta {
-    color: var(--dim);
-    margin: 0;
-}
-.post-meta .tag {
-    color: var(--teal);
-}
 .post-desc {
     color: var(--dim);
     font-style: italic;
 }
 .figure {
-    margin: 1.5em 0;
+    margin: 1.5em auto;
     border: 1px solid var(--line);
     padding: 1ch;
     width: fit-content;
     max-width: 100%;
 }
-.figure img {
+.figure img,
+.figure svg {
     display: block;
+    margin-inline: auto;
     max-width: 100%;
-    max-height: 55vh;
     height: auto;
+}
+.figure img {
+    max-height: 55vh;
+}
+/* KaTeX math keeps its own fonts, which its spacing depends on. Wide equations
+   scroll instead of widening the page. */
+.prose .katex {
+    font-size: 1.1em;
+}
+.prose .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.2em 0;
 }
 .figure figcaption {
     color: var(--dim);
     padding-top: 0.5em;
+    /* the caption adds nothing to the frame's width, so the frame fits the
+       picture and a long caption wraps under it */
+    contain: inline-size;
+    /* wrapped lines line up after the "└─ " */
+    padding-left: 3ch;
+    text-indent: -3ch;
 }
 .figure figcaption::before {
     content: "└─ ";

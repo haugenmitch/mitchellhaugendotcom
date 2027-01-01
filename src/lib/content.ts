@@ -22,6 +22,8 @@ export type Entry = {
     name: string;
     date?: Date;
     summary: string;
+    /** Words in the text, not counting HTML tags or inline SVG. */
+    words?: number;
 };
 
 /** "src/pages/posts/20260719-posting_plans.md" -> "posting_plans.md" */
@@ -57,6 +59,12 @@ export function getEntries(section: Section): Entry[] {
             name: fileName(m.file),
             date: m.frontmatter.pubDate ? new Date(m.frontmatter.pubDate) : undefined,
             summary: m.frontmatter.description || plainText(m.rawContent()),
+            words: m
+                .rawContent()
+                .replace(/<svg[\s\S]*?<\/svg>/g, " ")
+                .replace(/<[^>]+>/g, " ")
+                .split(/\s+/)
+                .filter(Boolean).length,
         }))
         .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0));
 }
