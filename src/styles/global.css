@@ -40,7 +40,40 @@
     --purple: #c792ea;
     --teal: #80cbc4;
     --orange: #ffb74d;
+    /* an accent used as a background under --ink text; in the dark theme, the accent itself */
+    --red-fill: var(--red);
+    --green-fill: var(--green);
+    --blue-fill: var(--blue);
+    --yellow-fill: var(--yellow);
+    --purple-fill: var(--purple);
+    --teal-fill: var(--teal);
+    --orange-fill: var(--orange);
     color-scheme: dark;
+}
+/* the style guide's light theme: each accent has a text tone (text, lines, frames) and a fill */
+:root[data-theme="light"] {
+    --bg: #f0f0f0;
+    --bar: #fafafa;
+    --fg: #2a2a2a;
+    --dim: #666666;
+    --line: #c0c0c0;
+    --hi: #e0e0e0;
+    --ink: #262626;
+    --red: #d36b6c;
+    --green: #3f9d44;
+    --blue: #418fd6;
+    --yellow: #b08313;
+    --purple: #ac71d6;
+    --teal: #009b93;
+    --orange: #cb752a;
+    --red-fill: #ff9291;
+    --green-fill: #68c568;
+    --blue-fill: #6fb5ff;
+    --yellow-fill: #dba93e;
+    --purple-fill: #d597ff;
+    --teal-fill: #03c5bb;
+    --orange-fill: #f79b4f;
+    color-scheme: light;
 }
 
 @view-transition {
@@ -75,7 +108,7 @@ body {
 }
 
 ::selection {
-    background: var(--blue);
+    background: var(--blue-fill);
     color: var(--ink);
 }
 
@@ -153,6 +186,46 @@ samp {
 }
 .tree-toggle:hover {
     color: var(--fg);
+}
+/* theme selector: "◐  system [light] dark", the glyph showing the theme on screen and the
+   chosen option in green brackets; the brackets replace spaces, so nothing shifts */
+.theme-pick {
+    margin-left: auto;
+    color: var(--dim);
+}
+.theme-pick::before {
+    content: "◐ ";
+}
+[data-theme="light"] .theme-pick::before {
+    content: "◑ ";
+}
+.theme-pick button {
+    white-space: pre;
+}
+.theme-pick button::before {
+    content: " ";
+}
+.theme-pick button::after {
+    content: " ";
+}
+.theme-pick button:hover {
+    color: var(--fg);
+}
+[data-theme-pref="system"] [data-theme-pick="system"],
+[data-theme-pref="light"] [data-theme-pick="light"],
+[data-theme-pref="dark"] [data-theme-pick="dark"] {
+    color: var(--green);
+    font-weight: 700;
+}
+[data-theme-pref="system"] [data-theme-pick="system"]::before,
+[data-theme-pref="light"] [data-theme-pick="light"]::before,
+[data-theme-pref="dark"] [data-theme-pick="dark"]::before {
+    content: "[";
+}
+[data-theme-pref="system"] [data-theme-pick="system"]::after,
+[data-theme-pref="light"] [data-theme-pick="light"]::after,
+[data-theme-pref="dark"] [data-theme-pick="dark"]::after {
+    content: "]";
 }
 
 /* ── panes ────────────────────────────────────────────────────────── */
@@ -276,7 +349,7 @@ body.tree-hidden [data-pane="tree"] {
     background: var(--hi);
 }
 .focused .tree [data-item].sel {
-    background: var(--blue);
+    background: var(--blue-fill);
     color: var(--ink);
 }
 
@@ -599,7 +672,7 @@ body.tree-hidden [data-pane="tree"] {
 .hero {
     margin: 0 0 1em;
     border: 1px solid var(--line);
-    background: #3a3a3a;
+    background: color-mix(in srgb, var(--bg), var(--bar));
 }
 .hero-screen {
     display: block;
@@ -658,7 +731,7 @@ body.tree-hidden [data-pane="tree"] {
     overflow: hidden;
 }
 .mode {
-    background: var(--green);
+    background: var(--green-fill);
     color: var(--ink);
     font-weight: 700;
     padding: 0 1ch;
@@ -667,13 +740,13 @@ body.tree-hidden [data-pane="tree"] {
     content: "NORMAL";
 }
 body.filtering .mode {
-    background: var(--yellow);
+    background: var(--yellow-fill);
 }
 body.filtering .mode::before {
     content: "FILTER";
 }
 body.capture .mode {
-    background: var(--orange);
+    background: var(--orange-fill);
 }
 body.capture .mode::before {
     content: "CAPTURE";
@@ -688,7 +761,7 @@ body.capture .k-capture {
     display: inline;
 }
 body.help-open .mode {
-    background: var(--purple);
+    background: var(--purple-fill);
 }
 body.help-open .mode::before {
     content: "HELP";
@@ -771,7 +844,7 @@ body.filtering .k {
     color: var(--green);
 }
 .btn:hover {
-    background: var(--green);
+    background: var(--green-fill);
     color: var(--ink);
 }
 
@@ -786,6 +859,15 @@ body.filtering .k {
     }
     .host {
         display: none;
+    }
+    /* the theme selector shows only the chosen option; tapping it cycles to the next */
+    .theme-pick button {
+        display: none;
+    }
+    [data-theme-pref="system"] [data-theme-pick="system"],
+    [data-theme-pref="light"] [data-theme-pick="light"],
+    [data-theme-pref="dark"] [data-theme-pick="dark"] {
+        display: inline;
     }
     .workspace {
         grid-template-columns: minmax(0, 1fr);

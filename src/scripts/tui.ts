@@ -158,6 +158,38 @@ function toggleTree() {
     if (hidden) setFocus("main");
 }
 
+// The theme choice is system (nothing saved), light, or dark, picked in the top bar or cycled
+// with c. BaseLayout's head script applies it before the first paint; this keeps it current
+// and tells the page when the theme on screen changes ("tui:theme").
+const THEME = "tui:theme";
+const PICKS = ["system", "light", "dark"];
+const root = document.documentElement;
+const systemLight = matchMedia("(prefers-color-scheme: light)");
+const picks = [...document.querySelectorAll<HTMLElement>("[data-theme-pick]")];
+function applyTheme() {
+    const saved = store.get(THEME);
+    const pref = saved === "light" || saved === "dark" ? saved : "system";
+    const system = systemLight.matches ? "light" : "dark";
+    const theme = pref === "system" ? system : pref;
+    const changed = root.dataset.theme !== theme;
+    root.dataset.themePref = pref;
+    root.dataset.theme = theme;
+    for (const b of picks) b.setAttribute("aria-pressed", String(b.dataset.themePick === pref));
+    picks[0].title = `follow the system setting (now ${system})`;
+    document.querySelector('meta[name="theme-color"]')!.setAttribute("content", getComputedStyle(body).getPropertyValue("--bar").trim());
+    if (changed) document.dispatchEvent(new CustomEvent("tui:theme"));
+}
+
+function setTheme(pref: string) {
+    store.set(THEME, pref === "system" ? null : pref);
+    applyTheme();
+}
+
+/** c: cycle the theme choice: system, light, dark. */
+function cycleTheme() {
+    setTheme(PICKS[(PICKS.indexOf(root.dataset.themePref!) + 1) % PICKS.length]);
+}
+
 function applyFilter() {
     const q = filter.value.trim().toLowerCase();
     for (const list of lists) {
@@ -261,6 +293,9 @@ function handle(key: string): boolean {
         case "t":
             toggleTree();
             break;
+        case "c":
+            cycleTheme();
+            break;
         case "/":
             startFilter();
             break;
@@ -350,20 +385,28 @@ panes.tree.addEventListener("click", (e) => {
 // Buttons in the key bar, top bar, and help press their key. Keep focus where
 // it is so tapping them doesn't close the on-screen keyboard while filtering.
 document.addEventListener("mousedown", (e) => {
-    if ((e.target as HTMLElement).closest("[data-key]")) e.preventDefault();
+    if ((e.target as HTMLElement).closest("[data-key], [data-theme-pick]")) e.preventDefault();
 });
 document.addEventListener("click", (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-key]");
     if (btn) handle(btn.dataset.key!);
+    const pick = (e.target as HTMLElement).closest<HTMLElement>("[data-theme-pick]");
+    // on small screens only the chosen option shows, so tapping it cycles
+    if (pick) mobile.matches ? cycleTheme() : setTheme(pick.dataset.themePick!);
 });
 help.addEventListener("click", (e) => e.target === help && showHelp(false));
 document.querySelector(".scrim")!.addEventListener("click", () => drawer(false));
 
 addEventListener("pageshow", () => {
     if (body.classList.contains("drawer-open")) drawer(false);
+    // the theme may have been switched on another page since this one was cached
+    applyTheme();
 });
+systemLight.addEventListener("change", applyTheme);
+addEventListener("storage", (e) => e.key === THEME && applyTheme());
 
 // ── initial state ─────────────────────────────────────────────────────
+applyTheme();
 body.classList.toggle("has-filter", lists.length > 0);
 const folded: string[] = JSON.parse(store.get(FOLDED) || "[]");
 for (const dir of panes.tree.querySelectorAll<HTMLElement>(".dir")) {

@@ -266,7 +266,8 @@ function renderSVGVisualizer() {
     }
 
     // 2. Draw colorful segment arcs around the dial
-    const arcColors = ['#7cb2f0', '#f08080', '#7fe97f', '#c792ea', '#f0e68c', '#80cbc4', '#ffb74d'];
+    // The bands are areas, so they take the accents' fills
+    const arcColors = ['blue', 'red', 'green', 'purple', 'yellow', 'teal', 'orange'].map(name => `var(--${name}-fill)`);
     // Approximate width of one character of the 11px labels
     const charWidth = 6.8;
     let lastMarkLabelEnd = -Infinity;
@@ -281,7 +282,7 @@ function renderSVGVisualizer() {
         const arcPath = svgElement("path", {
             d: dialArcPath(startVal, segVal, R_dial),
             class: "svg-segment-arc",
-            stroke: arcColors[i % arcColors.length],
+            style: `stroke: ${arcColors[i % arcColors.length]}`,
             id: `svg-segment-arc-${i}`
         });
         arcPath.addEventListener('mouseenter', () => {
@@ -468,10 +469,11 @@ function renderMatrixTable() {
     }
 
     // Pre-assign colors
-    // The mch accents, then lighter tints of them
+    // The mch accents' fills, then lighter tints of them
+    const repeatHues = ['red', 'blue', 'purple', 'yellow', 'orange', 'teal'];
     const repeatColorsPalette = [
-        '#f08080', '#7cb2f0', '#c792ea', '#f0e68c', '#ffb74d', '#80cbc4',
-        '#f8c0c0', '#bcd8f8', '#e3c9f5', '#f8f3c6', '#ffdba6', '#c0e5e2'
+        ...repeatHues.map(name => `var(--${name}-fill)`),
+        ...repeatHues.map(name => `color-mix(in srgb, var(--${name}-fill), white)`)
     ];
 
     const repeatColorMap = new Map();
@@ -520,7 +522,7 @@ function renderMatrixTable() {
                 td.classList.add('cell-unique');
             } else if (count > 1) {
                 td.style.backgroundColor = repeatColorMap.get(dist);
-                td.style.color = '#262626';
+                td.style.color = 'var(--ink)';
             }
 
             // Hover behavior
@@ -701,7 +703,7 @@ function renderExplorationGraph() {
                     ? `M ${sx} ${Cy} H ${spineX} V ${ny} H ${ex}`
                     : `M ${sx} ${Cy} C ${midX} ${Cy}, ${midX} ${ny}, ${ex} ${ny}`,
                 fill: "none",
-                stroke: editColor(nb.edits[0]),
+                style: `stroke: ${editColor(nb.edits[0])}`,
                 class: "graph-link"
             });
             svgLinks.appendChild(link);

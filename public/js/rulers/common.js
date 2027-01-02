@@ -42,9 +42,10 @@ const KNOWN_SOLUTION_COUNTS = [
 const KNOWN_MAX_LENGTH = KNOWN_MIN_SEGMENTS.length - 1;
 
 // Colors of the relations between rulers, used by both pages (the mch blue, green, yellow,
-// purple, teal, and dim gray)
+// purple, teal, and dim gray), as CSS so they follow the theme
 const EDIT_COLORS = {
-    add: '#7cb2f0', split: '#7fe97f', permutation: '#f0e68c', orbit: '#c792ea', move: '#80cbc4', same: '#a8a8a8'
+    add: 'var(--blue)', split: 'var(--green)', permutation: 'var(--yellow)', orbit: 'var(--purple)',
+    move: 'var(--teal)', same: 'var(--dim)'
 };
 
 // Parse text such as "1, 2, 3", "[1 2 3]" or "1,2,3" into positive integer segments

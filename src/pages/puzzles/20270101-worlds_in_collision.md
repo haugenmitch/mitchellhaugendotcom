@@ -11,9 +11,9 @@ What would happen if the Sun disappeared? The planets would continue on in strai
 
 <figure class="figure">
 <svg class="cc-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" width="600" role="img" aria-label="Two planets on a collision course">
-<defs><marker id="cc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker></defs>
-<style>.cc-diagram .cc-orbit{fill:none;stroke:#606060;stroke-width:2}.cc-diagram .cc-orbit-dir{fill:none;stroke:#a8a8a8;stroke-width:2.5}.cc-diagram .cc-radius{stroke:#a8a8a8;stroke-width:1.5;stroke-dasharray:5 5}.cc-diagram .cc-hyp{stroke:#606060;stroke-width:1.5;stroke-dasharray:3 6}.cc-diagram .cc-path{stroke:#e0e0e0;stroke-width:2}.cc-diagram .cc-thin{fill:none;stroke:#a8a8a8;stroke-width:1.5}.cc-diagram .cc-lbl{fill:#e0e0e0;font-weight:700}.cc-diagram .cc-dim{fill:#a8a8a8}.cc-diagram .cc-len{fill:#80cbc4}</style>
-<rect width="600" height="500" fill="#333333"/>
+<defs><marker id="cc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--fg)"/></marker></defs>
+<style>.cc-diagram .cc-orbit{fill:none;stroke:var(--line);stroke-width:2}.cc-diagram .cc-orbit-dir{fill:none;stroke:var(--dim);stroke-width:2.5}.cc-diagram .cc-radius{stroke:var(--dim);stroke-width:1.5;stroke-dasharray:5 5}.cc-diagram .cc-hyp{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 6}.cc-diagram .cc-path{stroke:var(--fg);stroke-width:2}.cc-diagram .cc-thin{fill:none;stroke:var(--dim);stroke-width:1.5}.cc-diagram .cc-lbl{fill:var(--fg);font-weight:700}.cc-diagram .cc-dim{fill:var(--dim)}.cc-diagram .cc-len{fill:var(--teal)}</style>
+<rect width="600" height="500" style="fill:var(--bar)"/>
 <circle cx="300" cy="270" r="190.0" class="cc-orbit"/>
 <circle cx="300" cy="270" r="133.0" class="cc-orbit"/>
 <polyline points="128.0,373.0 144.4,379.0 144.4,361.6" class="cc-orbit-dir"/>
@@ -22,10 +22,10 @@ What would happen if the Sun disappeared? The planets would continue on in strai
 <polyline points="408.9,363.7 408.9,346.3 392.6,352.2" class="cc-orbit-dir"/>
 <line x1="332.8" y1="141.1" x2="92.7" y2="80.0" class="cc-path"/>
 <line x1="300.0" y1="80.0" x2="39.5" y2="80.0" class="cc-path" marker-end="url(#cc-arrow)"/>
-<circle cx="300.0" cy="270.0" r="9" fill="#f0e68c"/>
-<circle cx="300.0" cy="80.0" r="7" fill="#7cb2f0"/>
-<circle cx="332.8" cy="141.1" r="6" fill="#ffb74d"/>
-<circle cx="92.7" cy="80.0" r="5" fill="#f08080"/>
+<circle cx="300.0" cy="270.0" r="9" style="fill:var(--yellow)"/>
+<circle cx="300.0" cy="80.0" r="7" style="fill:var(--blue)"/>
+<circle cx="332.8" cy="141.1" r="6" style="fill:var(--orange)"/>
+<circle cx="92.7" cy="80.0" r="5" style="fill:var(--red)"/>
 <text x="300.0" y="300.0" class="cc-lbl" text-anchor="middle">S</text>
 <text x="314.0" y="68.0" class="cc-lbl" text-anchor="start">E</text>
 <text x="344.8" y="133.1" class="cc-lbl" text-anchor="start">V</text>
@@ -66,9 +66,9 @@ When the Sun disappears, each planet flies off along the tangent to its orbit, a
 
 <figure class="figure">
 <svg class="cc-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" width="600" role="img" aria-label="Two planets on a collision course--diagram annotated">
-<defs><marker id="cc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0e0e0"/></marker></defs>
-<style>.cc-diagram .cc-orbit{fill:none;stroke:#606060;stroke-width:2}.cc-diagram .cc-orbit-dir{fill:none;stroke:#a8a8a8;stroke-width:2.5}.cc-diagram .cc-radius{stroke:#a8a8a8;stroke-width:1.5;stroke-dasharray:5 5}.cc-diagram .cc-hyp{stroke:#606060;stroke-width:1.5;stroke-dasharray:3 6}.cc-diagram .cc-path{stroke:#e0e0e0;stroke-width:2}.cc-diagram .cc-thin{fill:none;stroke:#a8a8a8;stroke-width:1.5}.cc-diagram .cc-lbl{fill:#e0e0e0;font-weight:700}.cc-diagram .cc-dim{fill:#a8a8a8}.cc-diagram .cc-len{fill:#80cbc4}</style>
-<rect width="600" height="500" fill="#333333"/>
+<defs><marker id="cc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--fg)"/></marker></defs>
+<style>.cc-diagram .cc-orbit{fill:none;stroke:var(--line);stroke-width:2}.cc-diagram .cc-orbit-dir{fill:none;stroke:var(--dim);stroke-width:2.5}.cc-diagram .cc-radius{stroke:var(--dim);stroke-width:1.5;stroke-dasharray:5 5}.cc-diagram .cc-hyp{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 6}.cc-diagram .cc-path{stroke:var(--fg);stroke-width:2}.cc-diagram .cc-thin{fill:none;stroke:var(--dim);stroke-width:1.5}.cc-diagram .cc-lbl{fill:var(--fg);font-weight:700}.cc-diagram .cc-dim{fill:var(--dim)}.cc-diagram .cc-len{fill:var(--teal)}</style>
+<rect width="600" height="500" style="fill:var(--bar)"/>
 <circle cx="300" cy="270" r="190.0" class="cc-orbit"/>
 <circle cx="300" cy="270" r="133.0" class="cc-orbit"/>
 <polyline points="128.0,373.0 144.4,379.0 144.4,361.6" class="cc-orbit-dir"/>
@@ -82,10 +82,10 @@ When the Sun disappears, each planet flies off along the tangent to its orbit, a
 <polyline points="329.5,154.0 316.6,150.7 319.9,137.8" class="cc-thin"/>
 <line x1="332.8" y1="141.1" x2="92.7" y2="80.0" class="cc-path"/>
 <line x1="300.0" y1="80.0" x2="39.5" y2="80.0" class="cc-path" marker-end="url(#cc-arrow)"/>
-<circle cx="300.0" cy="270.0" r="9" fill="#f0e68c"/>
-<circle cx="300.0" cy="80.0" r="7" fill="#7cb2f0"/>
-<circle cx="332.8" cy="141.1" r="6" fill="#ffb74d"/>
-<circle cx="92.7" cy="80.0" r="5" fill="#f08080"/>
+<circle cx="300.0" cy="270.0" r="9" style="fill:var(--yellow)"/>
+<circle cx="300.0" cy="80.0" r="7" style="fill:var(--blue)"/>
+<circle cx="332.8" cy="141.1" r="6" style="fill:var(--orange)"/>
+<circle cx="92.7" cy="80.0" r="5" style="fill:var(--red)"/>
 <text x="300.0" y="300.0" class="cc-lbl" text-anchor="middle">S</text>
 <text x="314.0" y="68.0" class="cc-lbl" text-anchor="start">E</text>
 <text x="344.8" y="133.1" class="cc-lbl" text-anchor="start">V</text>

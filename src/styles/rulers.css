@@ -56,7 +56,7 @@
         content: " ]";
     }
     .btn:hover, .btn:focus-visible {
-        background: var(--green);
+        background: var(--green-fill);
         color: var(--ink);
         outline: none;
     }
@@ -68,7 +68,7 @@
         outline: none;
     }
     .btn.secondary:hover, .btn.secondary:focus-visible {
-        background: var(--blue);
+        background: var(--blue-fill);
         color: var(--ink);
     }
     input[type="text"], input[type="number"], input[type="search"], select {
@@ -171,7 +171,7 @@
         color: var(--dim);
     }
     .preset-badge:hover {
-        background: var(--blue);
+        background: var(--blue-fill);
         color: var(--ink);
     }
     .preset-badge:hover .dim {
@@ -268,11 +268,11 @@
         border-style: dashed;
     }
     .length-pill.achieved:hover, .length-pill.achieved.active-highlight {
-        background: var(--green);
+        background: var(--green-fill);
         color: var(--ink);
     }
     .length-pill.missing:hover {
-        background: var(--red);
+        background: var(--red-fill);
         color: var(--ink);
     }
     .length-pill:hover .pill-count, .length-pill.active-highlight .pill-count {
@@ -404,7 +404,7 @@
         cursor: pointer;
     }
     table.ruler-table td.cell-unique {
-        background: var(--green);
+        background: var(--green-fill);
         color: var(--ink);
     }
     .cell-subtext {
@@ -454,10 +454,10 @@
         fill: var(--ink);
     }
     .graph-node-rect.complete-minimal {
-        fill: var(--green);
+        fill: var(--green-fill);
     }
     .graph-node-rect.complete-not-minimal {
-        fill: var(--blue);
+        fill: var(--blue-fill);
     }
     .graph-node-rect.current {
         fill: var(--bar);
@@ -496,10 +496,10 @@
         vertical-align: -0.15em;
     }
     .legend-swatch.complete-minimal {
-        background: var(--green);
+        background: var(--green-fill);
     }
     .legend-swatch.complete-not-minimal {
-        background: var(--blue);
+        background: var(--blue-fill);
     }
     .legend-line {
         display: inline-block;
@@ -627,7 +627,7 @@
         position: absolute;
         z-index: 2;
         pointer-events: none;
-        background: rgb(51 51 51 / 0.92);
+        background: color-mix(in srgb, var(--bar) 92%, transparent);
         border: 1px solid var(--line);
         color: var(--dim);
         padding: 0.3em 1ch;
@@ -730,7 +730,7 @@
     }
     .inspector-toggle:hover,
     .inspector-toggle:focus-visible {
-        background: var(--green);
+        background: var(--green-fill);
         color: var(--ink);
         outline: none;
     }
@@ -844,7 +844,7 @@
         padding: 0 0.5ch;
     }
     .neighbor-chip:hover {
-        background: var(--blue);
+        background: var(--blue-fill);
         color: var(--ink);
     }
     .selection-actions {

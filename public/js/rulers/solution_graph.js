@@ -4,6 +4,15 @@
 'use strict';
 
 const COLORS = EDIT_COLORS;
+// three.js reads no CSS, so the graph takes the theme's colors from here: the grays, and each
+// link type's color (COLORS holds 'var(--name)'). Read again when the theme changes.
+const palette = {};
+function readPalette() {
+    const style = getComputedStyle(document.documentElement);
+    for (const name of ['bar', 'fg', 'dim', 'line']) palette[name] = style.getPropertyValue(`--${name}`).trim();
+    for (const [type, color] of Object.entries(COLORS)) palette[type] = style.getPropertyValue(color.slice(4, -1)).trim();
+}
+readPalette();
 // Index order of the link types in the worker's (source, target, type) triples. add and split
 // link a ruler to one of the next length; the others join rulers of one length.
 const LINK_TYPES = ['add', 'split', 'permutation', 'orbit', 'move'];
@@ -587,23 +596,26 @@ async function finishGraph(result, min, max) {
 }
 
 // The mch colormap (StyleGuide plotting/mch_colormap.py): the palette's accents from dark blue
-// through purple, red, and orange to light yellow, for ordered values t from 0 to 1
-const MCH_STOPS = ['#3e7bb5', '#867dc6', '#b97dcb', '#d882b0', '#f38894', '#fe987d', '#ffad65', '#fcc665', '#f0e68c']
-    .map(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
+// through purple, red, and orange to light yellow, for ordered values t from 0 to 1. The light
+// theme uses mch_light, the same hues darker so they stand out on a light background.
+const rgbStops = stops => stops.map(hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)));
+const MCH_STOPS = rgbStops(['#3e7bb5', '#867dc6', '#b97dcb', '#d882b0', '#f38894', '#fe987d', '#ffad65', '#fcc665', '#f0e68c']);
+const MCH_LIGHT_STOPS = rgbStops(['#034a78', '#4c4a8d', '#7646a2', '#944a8f', '#aa5076', '#bb575c', '#c86a47', '#d27f31', '#d5a338']);
 function mch(t) {
-    const x = Math.max(0, Math.min(1, t)) * (MCH_STOPS.length - 1);
-    const i = Math.min(MCH_STOPS.length - 2, Math.floor(x));
-    const a = MCH_STOPS[i], b = MCH_STOPS[i + 1];
+    const stops = document.documentElement.dataset.theme === 'light' ? MCH_LIGHT_STOPS : MCH_STOPS;
+    const x = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+    const i = Math.min(stops.length - 2, Math.floor(x));
+    const a = stops[i], b = stops[i + 1];
     return `rgb(${a.map((value, c) => Math.round(value + (b[c] - value) * (x - i))).join(',')})`;
 }
 // Categories spread along the map by the golden ratio, so neighboring numbers differ in color
 const mchCategory = number => mch((Math.abs(number) * 0.6180339887) % 1);
-const LONE = '#606060';
-
 function nodeColor(node) {
-    // The selection and its neighbors in grays, which the map does not use
-    if (state.selected && state.selected.id === node.id) return '#ffffff';
-    if (state.neighbors.has(node.id)) return '#a8a8a8';
+    // The selection and its neighbors in grays, which the map does not use; rulers alone in
+    // their group in the dimmest gray
+    const LONE = palette.line;
+    if (state.selected && state.selected.id === node.id) return palette.fg;
+    if (state.neighbors.has(node.id)) return palette.dim;
     const { min, max, minSegments, maxSegments, maxDegree } = state.colorRange;
     const scale = (value, low, high) => high === low ? 0.5 : (value - low) / (high - low);
     switch ($('color-mode').value) {
@@ -645,7 +657,7 @@ async function initializeGraph() {
     // The library lays the graph out; nodes and links are drawn by createBatches, so its own
     // per-node and per-link objects and its pointer picking are turned off
     state.graph = loaded.ForceGraph3D({ controlType: 'orbit' })($('graph'))
-        .backgroundColor('#333333')
+        .backgroundColor(palette.bar)
         .showNavInfo(false)
         .nodeVisibility(false)
         .linkVisibility(false)
@@ -703,7 +715,7 @@ function setLineSet(line, linkIndices) {
     const positions = new Float32Array(count * 6), colors = new Float32Array(count * 6);
     const color = new THREE.Color();
     for (let j = 0; j < count; j++) {
-        color.set(COLORS[state.links[linkIndices ? linkIndices[j] : j].type]);
+        color.set(palette[state.links[linkIndices ? linkIndices[j] : j].type]);
         color.toArray(colors, j * 6);
         color.toArray(colors, j * 6 + 3);
     }
@@ -741,6 +753,19 @@ function updateBatches() {
     writeLinePositions(batches.links);
     writeLinePositions(batches.selected);
 }
+
+// The site's theme switch (tui.ts) sends tui:theme; redraw in the new colors
+document.addEventListener('tui:theme', () => {
+    readPalette();
+    if (!state.graph) return;
+    state.graph.backgroundColor(palette.bar);
+    const batches = state.batches;
+    if (!batches) return;
+    setLineSet(batches.links, batches.links.userData.linkIndices);
+    setLineSet(batches.selected, batches.selected.userData.linkIndices);
+    colorNodes();
+    updateBatches();
+});
 
 function colorNodes() {
     const batches = state.batches;
